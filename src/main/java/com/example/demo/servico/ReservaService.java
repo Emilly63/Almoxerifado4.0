@@ -2,9 +2,10 @@ package com.example.demo.servico;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
-import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import com.example.demo.entidade.reserva;
 import com.example.demo.repository.ReservaRepository;
@@ -24,14 +25,24 @@ public class ReservaService {
         return reservaRepository.findAll();
     }
 
+    // Buscar por ID (opcional)
+    public Optional<reserva> buscarPorId(Long id) {
+        return reservaRepository.findById(id);
+    }
+
     // Buscar reservas por instrutor
     public List<reserva> buscarPorInstrutor(Long idInstrutor) {
         return reservaRepository.findByInstrutores_Id_instrutores(idInstrutor);
     }
 
-    // Buscar reservas por insumo
+    // Buscar reservas por insumo (ID)
     public List<reserva> buscarPorInsumo(Long idInsumo) {
         return reservaRepository.findByInsumo_Id_Insumo(idInsumo);
+    }
+
+    // Buscar reservas por insumo (nome)
+    public List<reserva> buscarPorInsumo(String nomeInsumo) {
+        return reservaRepository.findByInsumo_Nome(nomeInsumo);
     }
 
     // Buscar reservas por código
@@ -39,18 +50,18 @@ public class ReservaService {
         return reservaRepository.findByCodigo_reserva(codigo);
     }
 
-    // Criar nova reserva
+    // Criar reserva
     public reserva criarReserva(reserva r) {
-        r.setData_reserva(LocalDateTime.now()); // define data/hora atual
+        r.setData_reserva(LocalDateTime.now());
         return reservaRepository.save(r);
     }
 
-    // Atualizar uma reserva existente
+    // Atualizar reserva
     public reserva atualizarReserva(reserva r) {
         return reservaRepository.save(r);
     }
 
-    // Excluir uma reserva
+    // Deletar reserva
     public void excluirReserva(Long id) {
         reservaRepository.deleteById(id);
     }

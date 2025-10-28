@@ -3,6 +3,8 @@ package com.example.demo.controle;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +19,7 @@ import com.example.demo.servico.ReservaService;
 
 @RestController
 @RequestMapping("/api/reservas")
+@CrossOrigin(origins = "*")
 public class ReservaController {
 
     private final ReservaService reservaService;
@@ -26,46 +29,62 @@ public class ReservaController {
         this.reservaService = reservaService;
     }
 
-    // Aqui vai listar todas as reservas
+    // Listar todas
     @GetMapping
-    public List<reserva> listarTodas() {
-        return reservaService.listarTodas();
+    public ResponseEntity<List<reserva>> listarTodas() {
+        return ResponseEntity.ok(reservaService.listarTodas());
     }
 
-    // Neste ele vai buscar reservas por instrutor
+    // Buscar por ID
+    @GetMapping("/{id}")
+    public ResponseEntity<reserva> buscarPorId(@PathVariable Long id) {
+        return reservaService.buscarPorId(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // Buscar por instrutor
     @GetMapping("/instrutor/{id}")
-    public List<reserva> porInstrutor(@PathVariable Long id) {
-        return reservaService.buscarPorInstrutor(id);
+    public ResponseEntity<List<reserva>> porInstrutor(@PathVariable Long id) {
+        return ResponseEntity.ok(reservaService.buscarPorInstrutor(id));
     }
 
-    // Aqui buscar reservas por insumo
+    // Buscar por insumo (ID)
     @GetMapping("/insumo/{id}")
-    public List<reserva> porInsumo(@PathVariable Long id) {
-        return reservaService.buscarPorInsumo(id);
+    public ResponseEntity<List<reserva>> porInsumo(@PathVariable Long id) {
+        return ResponseEntity.ok(reservaService.buscarPorInsumo(id));
     }
 
-    // Buscar reservas por código
+    // Buscar por insumo (nome)
+    @GetMapping("/insumo/nome/{nome}")
+    public ResponseEntity<List<reserva>> porInsumoNome(@PathVariable String nome) {
+        return ResponseEntity.ok(reservaService.buscarPorInsumo(nome));
+    }
+
+    // Buscar por código
     @GetMapping("/codigo/{codigo}")
-    public List<reserva> porCodigo(@PathVariable String codigo) {
-        return reservaService.buscarPorCodigo(codigo);
+    public ResponseEntity<List<reserva>> porCodigo(@PathVariable String codigo) {
+        return ResponseEntity.ok(reservaService.buscarPorCodigo(codigo));
     }
 
-    // Esse e para criar nova reserva
+    // Criar nova reserva
     @PostMapping
-    public reserva criar(@RequestBody reserva r) {
-        return reservaService.criarReserva(r);
+    public ResponseEntity<reserva> criar(@RequestBody reserva r) {
+        // JSON deve conter: quantidade, codigo_reserva, instrutores{id}, insumo{id}
+        return ResponseEntity.ok(reservaService.criarReserva(r));
     }
 
-    // E atualizar reserva
+    // Atualizar reserva
     @PutMapping("/{id}")
-    public reserva atualizar(@PathVariable Long id, @RequestBody reserva r) {
+    public ResponseEntity<reserva> atualizar(@PathVariable Long id, @RequestBody reserva r) {
         r.setId_Reserva(id);
-        return reservaService.atualizarReserva(r);
+        return ResponseEntity.ok(reservaService.atualizarReserva(r));
     }
 
-    // Opção de xcluir reserva
+    // Deletar reserva
     @DeleteMapping("/{id}")
-    public void excluir(@PathVariable Long id) {
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
         reservaService.excluirReserva(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,9 +1,11 @@
 package com.example.demo.servico;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
 import com.example.demo.entidade.categoria;
 import com.example.demo.repository.CategoriaRepository;
 
@@ -34,7 +36,7 @@ public class CategoriaService {
             .map(c -> {
                 c.setNome(catAtualizada.getNome());
                 return categoriaRepository.save(c);
-            }).orElseThrow(() -> new RuntimeException("Categoria não encontrada"));
+            }).orElseThrow(() -> new RuntimeException("nconCategoria não etrada"));
     }
 
     public void deletarCategoria(Long id) {

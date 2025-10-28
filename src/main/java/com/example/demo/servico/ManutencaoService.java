@@ -12,47 +12,54 @@ import com.example.demo.repository.ManutencaoRepository;
 @Service
 public class ManutencaoService {
 
-    private final ManutencaoRepository manutencaoRepositorio;
+    private final ManutencaoRepository manutencaoRepository;
 
     @Autowired
-    public ManutencaoService(ManutencaoRepository manutencaoRepositorio) {
-        this.manutencaoRepositorio = manutencaoRepositorio;
+    public ManutencaoService(ManutencaoRepository manutencaoRepository) {
+        this.manutencaoRepository = manutencaoRepository;
     }
 
+    // Listar todas as manutenções
     public List<Manutencao> listarTodas() {
-        return manutencaoRepositorio.findAll();
+        return manutencaoRepository.findAll();
     }
 
+    // Buscar por ID
     public Optional<Manutencao> buscarPorId(Long id) {
-        return manutencaoRepositorio.findById(id);
+        return manutencaoRepository.findById(id);
     }
 
+    // Buscar por insumo
+    public List<Manutencao> buscarPorInsumo(Long idInsumo) {
+        return manutencaoRepository.findByInsumo_Id(idInsumo);
+    }
+
+    // Buscar por status
+    public List<Manutencao> buscarPorStatus(Manutencao.Status status) {
+        return manutencaoRepository.findByStatus(status);
+    }
+
+    // Criar ou salvar manutenção
     public Manutencao salvar(Manutencao manutencao) {
-        return manutencaoRepositorio.save(manutencao);
+        return manutencaoRepository.save(manutencao);
     }
 
+    // Atualizar manutenção
     public Manutencao atualizar(Long id, Manutencao dadosAtualizados) {
-        return manutencaoRepositorio.findById(id)
+        return manutencaoRepository.findById(id)
                 .map(manutencao -> {
                     manutencao.setDescricao(dadosAtualizados.getDescricao());
                     manutencao.setData_inicio(dadosAtualizados.getData_inicio());
                     manutencao.setData_fim(dadosAtualizados.getData_fim());
                     manutencao.setStatus(dadosAtualizados.getStatus());
                     manutencao.setInsumo(dadosAtualizados.getInsumo());
-                    return manutencaoRepositorio.save(manutencao);
+                    return manutencaoRepository.save(manutencao);
                 })
-                .orElseThrow(() -> new RuntimeException("Manutenção não encontrada"));
+                .orElseThrow(() -> new RuntimeException("Manutenção não encontrada com id " + id));
     }
 
+    // Deletar manutenção
     public void deletar(Long id) {
-        manutencaoRepositorio.deleteById(id);
-    }
-
-    public List<Manutencao> buscarPorStatus(Manutencao.Status status) {
-        return manutencaoRepositorio.findByStatus(status);
-    }
-
-    public List<Manutencao> buscarPorInsumo(Long idInsumo) {
-        return manutencaoRepositorio.findByInsumo_Id(idInsumo);
+        manutencaoRepository.deleteById(id);
     }
 }

@@ -1,13 +1,24 @@
 package com.example.demo.controle;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.entidade.Insumos;
 import com.example.demo.entidade.categoria;
 import com.example.demo.servico.InsumosService;
-
-import java.util.List;
+import com.example.demo.servico.CategoriaService;
 
 @RestController
 @RequestMapping("/api/insumos")
@@ -15,6 +26,7 @@ import java.util.List;
 public class InsumosController {
 
     private final InsumosService insumosService;
+    private CategoriaService CategoriaService;
 
     public InsumosController(InsumosService insumosService) {
         this.insumosService = insumosService;
@@ -65,5 +77,10 @@ public class InsumosController {
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         insumosService.deletar(id);
         return ResponseEntity.noContent().build();
+    }
+
+       @GetMapping
+    public ResponseEntity<List<categoria>> listarCategorias() {
+        return ResponseEntity.ok(CategoriaService.listarCategorias());
     }
 }

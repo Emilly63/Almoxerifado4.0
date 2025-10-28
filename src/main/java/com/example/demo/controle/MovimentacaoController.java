@@ -1,65 +1,72 @@
 package com.example.demo.controle;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import com.example.demo.entidade.movimentacao;
-import com.example.demo.servico.MovimentacaoService;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.demo.entidade.movimentacao;
+import com.example.demo.entidade.movimentacao.TipoMovimentacao;
+import com.example.demo.servico.MovimentacaoService;
+
+// ... (Outros imports)
+
 @RestController
-@RequestMapping("/api/insumos")
-@CrossOrigin(origins = "*") // Permite acesso do front-end 
+@RequestMapping("/api/movimentacoes") // Exemplo de path base
 public class MovimentacaoController {
 
     private final MovimentacaoService movimentacaoService;
 
+    // Injeção de dependência (Constructor Injection)
     public MovimentacaoController(MovimentacaoService movimentacaoService) {
         this.movimentacaoService = movimentacaoService;
     }
 
-    // Listar todos
-    @GetMapping
-    public ResponseEntity<List<movimentacao>> listarTodos() {
-        return ResponseEntity.ok(movimentacaoService.listarTodas());
+    // ... (Seu método buscarPorTipo está OK)
+    @GetMapping("/tipo/{tipo}")
+    public ResponseEntity<List<movimentacao>> buscarPorTipo(@PathVariable TipoMovimentacao tipo) {
+        return ResponseEntity.ok(movimentacaoService.buscarPorTipo(tipo));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<movimentacao> buscarPorId(@PathVariable Integer id) {
-        return movimentacaoService.buscarPorId(id) //ata achei rs
-                .map(ResponseEntity::ok) //amem deus amem
-                .orElse(ResponseEntity.notFound().build());
+    // **********************************************
+    // 1. CORREÇÃO DO ERRO 'buscarPorData(String) is not applicable...'
+    // Recebe a data como String, converte no Controller e passa LocalDateTime para o Service.
+    // **********************************************
+    @GetMapping("/data")
+    public ResponseEntity<?> buscarPorData(@RequestParam("data") String data) {
+        try {
+            // A conversão de String para LocalDateTime é feita AQUI, no Controller.
+            LocalDateTime dataConvertida = LocalDateTime.parse(data);
+
+            // Agora chamamos o Service passando o tipo correto: LocalDateTime
+            List<movimentacao> movimentacoes = movimentacaoService.buscarPorData(dataConvertida);
+
+            return ResponseEntity.ok(movimentacoes);
+
+        } catch (DateTimeParseException e) {
+            // Trata o erro se o formato da data for inválido.
+            return ResponseEntity.badRequest()
+                                 .body("Formato de data inválido! Use o formato: YYYY-MM-DDTHH:MM:SS (Ex: 2025-10-27T16:49:47)");
+        }
     }
 
-    @PostMapping
-    public ResponseEntity<movimentacao> criar(@RequestBody movimentacao novaMovimentacao) {
-        return ResponseEntity.ok(movimentacaoService.salvar(novaMovimentacao));
+    @GetMapping("/Instrutor/{idInstrutor}")
+    public ResponseEntity<List<movimentacao>> buscarPorInstrutor(@PathVariable Long idInstrutor) {
+        // Presume que o Service tem o método que recebe um 'Long'
+        return ResponseEntity.ok(movimentacaoService.buscarPorInstrutor(idInstrutor));
     }
-
     
-    @PutMapping("/{id}")
-    public ResponseEntity<movimentacao> atualizar(@PathVariable Integer id, @RequestBody movimentacao dadosAtualizados) {
-        return ResponseEntity.ok(movimentacaoService.atualizar(id, dadosAtualizados));
-        
-    }
-
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Integer id) {
         movimentacaoService.deletar(id);
         return ResponseEntity.noContent().build();
     }
-    @GetMapping("/Instrutor/{idInstrutor}") 
-    public ResponseEntity<List<movimentacao>> buscarPorInstrutor(@PathVariable Long idInstrutor) {
-        return ResponseEntity.ok(movimentacaoService.buscarPorInstrutor(idInstrutor)); //Tecnology :0
-    }
-    
-    @GetMapping("/Insumo/{idInsumo}")
-    public ResponseEntity<List<movimentacao>> buscarPorInsumo(@PathVariable Long idInsumo) {
-        return ResponseEntity.ok(movimentacaoService.buscarPorInsumo(idInsumo)); //Tecnology :0
-    }
-
-    @GetMapping("/Tipo/{Tipo}")
-    public ResponseEntity<List<movimentacao>> buscarPorTipo(@PathVariable movimentacao.TipoMovimentacao tipo) {
-        return ResponseEntity.ok(movimentacaoService.buscarPorTipo(tipo)); //Tecnology :0
-    }
-} 
+}
